@@ -27,7 +27,7 @@ function parseIds(value: string | undefined) {
 
 export function roleForDiscordId(id: string): UserRole {
   if (process.env.DISCORD_MASTER_ID?.trim() === id) return "master";
-  if (parseIds(process.env.DISCORD_ADMIN_IDS).has(id)) return "admin";
+  if (parseIds(process.env.DISCORD_ADMIN_IDS).has(id) || parseIds(process.env.DISCORD_DEVELOPER_IDS).has(id)) return "admin";
   if (parseIds(process.env.DISCORD_MANAGEMENT_IDS).has(id)) return "management";
   return "user";
 }
@@ -62,7 +62,8 @@ export function readSession(raw?: string): UserSession | null {
 
 export async function currentUser() {
   const jar = await cookies();
-  return readSession(jar.get(COOKIE)?.value);
+  const user = readSession(jar.get(COOKIE)?.value);
+  return user ? { ...user, role: roleForDiscordId(user.id) } : null;
 }
 
 export const sessionCookie = COOKIE;
